@@ -14,6 +14,7 @@ comentários ou plano de ação no PDF.**
 | Semanal Meta Ads | cliente só com Meta | exports do Meta |
 | Semanal Meta + Google | cliente com as duas plataformas | exports do Meta e do Google |
 | Mensal | fechamento do mês | mesmos exports, período do mês, `--tipo mensal` |
+| Quinzenal | quando pedirem 14 dias | mesmos exports, `--tipo quinzenal` |
 
 A seção de cada plataforma aparece automaticamente quando há arquivo dela. No relatório
 combinado, o Google vem primeiro e o Meta depois (como no Reportei).
@@ -46,6 +47,14 @@ Quando a conexão do Meta Ads (`MCP Meta`) estiver disponível, o pedido pode se
    com prévias sai como **HTML para abrir no navegador** (o navegador carrega as imagens) e salvar
    como PDF: rode o gerador com `--previas-links <json>`. Diga à pessoa: abrir no Chrome, Ctrl+P,
    "Salvar como PDF". Os links das imagens valem por alguns dias; peça para salvar o PDF logo.
+   **Prévia grande (galeria) atualizada a cada relatório:** a galeria mostra os 4 anúncios com mais
+   resultados no período (um por nome de anúncio). Para cada um deles, chame `ads_get_ad_preview`
+   (`creative_id`, `ad_format: INSTAGRAM_STANDARD`; se não vier imagem, tente `MOBILE_FEED_STANDARD`).
+   A imagem do anúncio volta salva num arquivo local (caminho em "Image source"); copie para uma pasta
+   como `<creative_id>.jpg` e passe `--previas <pasta>` junto com `--previas-links`. A imagem local
+   fica embutida no relatório (não expira) e tem prioridade sobre o link. Carrossel costuma não gerar
+   imagem pela prévia: use o `image_hash` do primeiro card (ou `images` do criativo) em
+   `ads_get_ad_images` e marque `"grande": true` no JSON. Nunca reaproveite prévias de outro período.
 5. **Google Ads (manual, por enquanto):** o Google **não** é puxado automaticamente. Se o cliente tem
    Google Ads (relatório Meta + Google), já no início peça à pessoa os exports do Google do mesmo
    período, com esta mensagem (ajuste as datas):
@@ -71,7 +80,7 @@ Todo relatório gera também a mensagem padrão da Veritatem: vem no campo `mens
 pelo gerador (e salva em `<nome do relatório>_mensagem.txt`). Depois de entregar o relatório, **cole a
 mensagem na resposta, dentro de um bloco de código**, exatamente como veio, para a pessoa copiar e
 mandar no grupo do cliente. Não reescreva nem acrescente números: ela usa os mesmos dados do relatório.
-Formato: saudação conforme a hora, período, bloco do Google (impressões, cliques, conversões e valor
+Formato: saudação (Armenza: "Bom dia"; demais clientes: "Boa tarde", definido em `references/clientes.json`), período, bloco do Google (impressões, cliques, conversões e valor
 investido) e bloco do Meta (impressões, alcance, cliques e valor investido, mais conversas/leads/compras
 quando a conta tiver). Negrito com `*` e linhas com `>` (citação do WhatsApp).
 

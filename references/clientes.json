@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Regras por cliente. 'ocultar' esconde seções do relatório. Meta: dispositivo, hora, regiao, idade, genero, dia, anuncios. Google: dispositivo, palavras, grupos, dia.",
+  "_como_usar": "Regras por cliente. 'ocultar' esconde seções do relatório. Meta: dispositivo, hora, regiao, idade, genero, dia, anuncios. Google: dispositivo, palavras, grupos, dia. 'saudacao' define o início da mensagem do WhatsApp (padrão: Boa tarde).",
   "Armenza": {
     "ocultar": {
       "meta": [
@@ -7,6 +7,7 @@
         "hora",
         "regiao"
       ]
-    }
+    },
+    "saudacao": "Bom dia"
   }
 }

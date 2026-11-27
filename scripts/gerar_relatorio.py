@@ -1007,9 +1007,10 @@ def galeria(df):
     for _, r in g.iterrows():
         cid = id_criativo(r.get("criativo"))
         prev = PREVIAS.get(cid)
-        if not prev or prev["w"] < 300 or cid in vistos or prev["uri"] in vistos:
+        nome = str(r.get("anuncio") or "")
+        if not prev or prev["w"] < 300 or cid in vistos or prev["uri"] in vistos or (nome and nome in vistos):
             continue
-        vistos.update({cid, prev["uri"]})
+        vistos.update({cid, prev["uri"], nome})
         res = r.get("resultados")
         rot = rotulo_resultado(r.get("indicador"))
         cards.append(f'<div class="criativo"><img src="{prev["uri"]}" alt=""><div><b>{esc(r.get("anuncio") or "-")}</b>'
@@ -1370,8 +1371,7 @@ def _linha(v, sing, plur):
 def montar_mensagem(cliente, tipo, inicio, fim):
     """Mensagem padrão da Veritatem para WhatsApp (negrito com *, citação com >)."""
     from datetime import datetime, timedelta, timezone
-    hora = datetime.now(timezone(timedelta(hours=-3))).hour
-    saud = "Bom dia" if hora < 12 else ("Boa tarde" if hora < 18 else "Boa noite")
+    saud = config_cliente(cliente).get("saudacao") or SAUDACAO_PADRAO
     ini, fi = inicio[:5], fim[:5]
     if tipo == "mensal":
         mes = MESES[int(inicio[3:5]) - 1]
@@ -1428,7 +1428,7 @@ def ondas_svg(w=1008, h=330, linhas=30):
 def montar_html(cliente, tipo, inicio, fim, dados, destaques):
     logo = img_b64(os.path.join(ASSETS, "logo_horizontal_branca.png"))
     simbolo = img_b64(os.path.join(ASSETS, "simbolo_branco.png"))
-    titulo = f"Relatório {'Mensal' if tipo == 'mensal' else 'Semanal'} - {cliente}"
+    titulo = f"Relatório {tipo.capitalize()} - {cliente}"
     secoes, plataformas = [], []
     if dados["google"]:
         s = secao_google(dados["google"], cliente)
@@ -1443,7 +1443,7 @@ def montar_html(cliente, tipo, inicio, fim, dados, destaques):
     if not secoes:
         raise SystemExit("Nenhum dado de Meta ou Google reconhecido nos arquivos enviados.")
     capa = (f'<header class="capa">{ondas_svg()}<img class="marca" src="{logo}">'
-            f'<div class="eyebrow">Relatório {"mensal" if tipo == "mensal" else "semanal"} de desempenho</div>'
+            f'<div class="eyebrow">Relatório {tipo} de desempenho</div>'
             f"<h1>{esc(cliente)}</h1><div class=\"periodo\">{esc(periodo_extenso(inicio, fim))}</div>"
             f'<div class="chips">{"".join(f"<span>{p}</span>" for p in plataformas)}</div><div class="fio"></div></header>')
     rodape = (f'<footer class="rodape"><img src="{logo}"><div>Dados de {esc(inicio)} a {esc(fim)}, '
@@ -1485,6 +1485,23 @@ def medir_altura(html):
     return h
 
 
+SAUDACAO_PADRAO = "Boa tarde"
+
+
+def config_cliente(cliente):
+    """Regras fixas do cliente em references/clientes.json (ex.: ocultar, saudacao)."""
+    cfg_path = os.path.join(os.path.dirname(ASSETS), "references", "clientes.json")
+    alvo = norm(cliente)
+    try:
+        cfg = json.load(open(cfg_path, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    for nome, regras in cfg.items():
+        if not nome.startswith("_") and (norm(nome) in alvo or alvo in norm(nome)):
+            return regras
+    return {}
+
+
 def ocultar_cliente(cliente, extra=""):
     """Seções escondidas por cliente (references/clientes.json) + --ocultar."""
     out = {}
@@ -1508,13 +1525,13 @@ def ocultar_cliente(cliente, extra=""):
 
 def nome_arquivo(cliente, tipo, inicio, fim):
     limpo = re.sub(r"[^A-Za-z0-9]+", "_", unicodedata.normalize("NFKD", cliente).encode("ascii", "ignore").decode()).strip("_")
-    return f"Veritatem_{limpo}_{'Mensal' if tipo == 'mensal' else 'Semanal'}_{inicio.replace('/', '-')}_a_{fim.replace('/', '-')}.pdf"
+    return f"Veritatem_{limpo}_{tipo.capitalize()}_{inicio.replace('/', '-')}_a_{fim.replace('/', '-')}.pdf"
 
 
 def main():
     ap = argparse.ArgumentParser(description="Relatório Veritatem")
     ap.add_argument("--cliente", required=True)
-    ap.add_argument("--tipo", choices=["semanal", "mensal"], required=True)
+    ap.add_argument("--tipo", choices=["semanal", "quinzenal", "mensal"], required=True)
     ap.add_argument("--inicio", required=True, help="dd/mm/aaaa")
     ap.add_argument("--fim", required=True, help="dd/mm/aaaa")
     ap.add_argument("--arquivos", nargs="+", required=True)
@@ -1534,9 +1551,8 @@ def main():
 
     global ALCANCE_TOTAL, PREVIAS
     ALCANCE_TOTAL = a.alcance_total
-    PREVIAS = carregar_previas(a.previas)
-    if a.previas_links:
-        PREVIAS.update(carregar_links_previas(a.previas_links))
+    PREVIAS = carregar_links_previas(a.previas_links) if a.previas_links else {}
+    PREVIAS.update(carregar_previas(a.previas))  # imagem local (prévia grande) vale mais que o link
     print("Arquivos identificados:", file=sys.stderr)
     dados = carregar_todos(a.arquivos)
     for plat, secs in ocultar_cliente(a.cliente, a.ocultar).items():
