@@ -48,7 +48,7 @@ Quando a conexão do Meta Ads (`MCP Meta`) estiver disponível, o pedido pode se
    como PDF: rode o gerador com `--previas-links <json>`. Diga à pessoa: abrir no Chrome, Ctrl+P,
    "Salvar como PDF". Os links das imagens valem por alguns dias; peça para salvar o PDF logo.
    **Prévia grande (galeria) atualizada a cada relatório:** a galeria mostra os 4 anúncios com mais
-   resultados no período (um por nome de anúncio). Para cada um deles, chame `ads_get_ad_preview`
+   resultados no período (um por nome de anúncio; conversas/leads/compras antes de visitas e engajamento, alcance por último). Para cada um deles, chame `ads_get_ad_preview`
    (`creative_id`, `ad_format: INSTAGRAM_STANDARD`; se não vier imagem, tente `MOBILE_FEED_STANDARD`).
    A imagem do anúncio volta salva num arquivo local (caminho em "Image source"); copie para uma pasta
    como `<creative_id>.jpg` e passe `--previas <pasta>` junto com `--previas-links`. A imagem local
@@ -111,6 +111,13 @@ python3 scripts/gerar_relatorio.py \
    (`pdftoppm -r 60 -png arquivo.pdf previa`).
 5. Entregue o PDF com uma linha de contexto. Nome do arquivo:
    `Veritatem_<Cliente>_<Semanal|Mensal>_<inicio>_a_<fim>.pdf` (o script já gera assim).
+
+## Mensal e períodos diferentes
+
+- No mensal o Google não segmenta por dia: peça **Campanhas segmentado por Semana**; o relatório mostra "Evolução semanal".
+- Se o Meta de um cliente começou no meio do mês, use o período dele (do início até ontem) com
+  `--periodo-meta "17/11/2026 a 03/12/2026"`: aparece no cabeçalho do Meta e na mensagem.
+- Sem `--previas-links` (só imagens locais em `--previas`) o relatório sai direto em PDF.
 
 ## Regras por cliente
 

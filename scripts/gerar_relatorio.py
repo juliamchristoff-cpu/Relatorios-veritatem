@@ -254,6 +254,7 @@ GOOGLE = {
                          "correspondencia da palavra-chave da rede de pesquisa",
                          "match type", "search keyword match type"], ["tipo de corresp"]),
     "dia": (["dia", "day"], []),
+    "semana": (["semana", "week"], []),
     "dispositivo": (["dispositivo", "device"], []),
     "custo": (["custo", "cost"], []),
     "impressoes": (["impr.", "impressoes", "impressions", "impr"], []),
@@ -382,6 +383,8 @@ def classificar_google(m):
         return "palavras"
     if "dia" in m:
         return "dia"
+    if "semana" in m:
+        return "semana"
     if "dispositivo" in m:
         return "dispositivo"
     if "grupo" in m:
@@ -820,9 +823,13 @@ def participacao(itens, formato=f_smart):
     return h
 
 
-def cabecalho_plataforma(nome):
+PERIODO_META = None  # (inicio, fim) quando o Meta tem período diferente (ex.: conta começou no meio do mês)
+
+
+def cabecalho_plataforma(nome, periodo=None):
+    sub = f"Desempenho de {periodo[0][:5]} a {periodo[1][:5]}" if periodo else "Desempenho no período"
     return (f'<section class="plat"><div class="plat-cab"><h2>{esc(nome)}</h2>'
-            f"<span>Desempenho no período</span></div>")
+            f"<span>{esc(sub)}</span></div>")
 
 
 GLOSSARIO_META = [
@@ -1002,7 +1009,12 @@ def galeria(df):
         return ""
     g = df.copy()
     g["_res"] = g["resultados"] if "resultados" in g.columns else 0
-    g = g.sort_values(["_res", "gasto"] if "gasto" in g.columns else ["_res"], ascending=False)
+    # resultado de negócio (conversas, leads, compras) vem antes de engajamento; alcance por último
+    tier = {"Conversas iniciadas por mensagem": 2, "Leads": 2, "Compras": 2, "Alcance": 0}
+    g["_tier"] = g["indicador"].map(lambda i: tier.get(rotulo_resultado(i), 1)) if "indicador" in g.columns else 1
+    g.loc[g["_res"].fillna(0) <= 0, "_tier"] = -1
+    chaves = ["_tier", "_res"] + (["gasto"] if "gasto" in g.columns else [])
+    g = g.sort_values(chaves, ascending=False)
     cards, vistos = [], set()
     for _, r in g.iterrows():
         cid = id_criativo(r.get("criativo"))
@@ -1083,7 +1095,7 @@ def secao_meta(d, cliente, destaques_forcados):
     for chave, rot, rot_ind, v in escolhidos[2:]:
         lista_kpis.append((rot, f_smart(v)))
 
-    h = cabecalho_plataforma("Meta Ads") + tiles(lista_tiles) + kpis(lista_kpis)
+    h = cabecalho_plataforma("Meta Ads", PERIODO_META) + tiles(lista_tiles) + kpis(lista_kpis)
 
     # funil + evolução diária
     etapas = [("Impressões", imp), ("Alcance", alc), ("Cliques (todos)", ctodos), ("Cliques no link", clink)]
@@ -1303,6 +1315,9 @@ def secao_google(d, cliente):
     h = cabecalho_plataforma("Google Ads") + tiles(lista_tiles) + kpis(lista_kpis)
 
     dia = d.get("dia")
+    semanal = dia is None and d.get("semana") is not None
+    if semanal:  # mensal: o Google não segmenta por dia, só por semana (início da semana)
+        dia = d["semana"].rename(columns={"semana": "dia"})
     if dia is not None:
         dd = dia.copy()
         dd["data"] = dd["dia"].map(data_de)
@@ -1325,7 +1340,7 @@ def secao_google(d, cliente):
                                                                         ("Taxa", tx_d, SERIE_2, "y2", "pct")], figsize=tam)))
         graficos.append(("Custo e CPC médio", grafico_linha(datas, [("Custo", g["custo"].tolist(), SERIE_1, "y1", "money"),
                                                                     ("CPC médio", cpc_d, SERIE_2, "y2", "money")], figsize=tam)))
-        h += bloco("Evolução diária", '<div class="tres">' + "".join(
+        h += bloco("Evolução semanal" if semanal else "Evolução diária", '<div class="tres">' + "".join(
             "<div>" + cartao('<div class="graf"><img src="' + s + '"></div>', titulo=esc(t_)) + "</div>" for t_, s in graficos) + "</div>")
 
     if d.get("campanhas") is not None:
@@ -1397,7 +1412,8 @@ def montar_mensagem(cliente, tipo, inicio, fim):
         nomes = {"conversas": ("conversa iniciada.", "conversas iniciadas."), "leads": ("lead.", "leads."),
                  "compras": ("compra.", "compras.")}
         linhas += [_linha(v, *nomes[c]) for c, v in m["resultados"]]
-        partes.append("*META ADS:*\n" + "\n".join(x for x in linhas if x))
+        tit = f"*META ADS ({PERIODO_META[0][:5]} até {PERIODO_META[1][:5]}):*" if PERIODO_META else "*META ADS:*"
+        partes.append(tit + "\n" + "\n".join(x for x in linhas if x))
         if ok(m["gasto"]):
             partes.append(f"*VALOR INVESTIDO:*\n{_rs(m['gasto'])}")
     return "\n\n".join(partes)
@@ -1544,13 +1560,18 @@ def main():
                     help="Pasta com as imagens dos criativos, nomeadas pelo ID do criativo (ex.: 2296495411107944.jpg)")
     ap.add_argument("--previas-links", default=None,
                     help="JSON {id_criativo: {url, grande}}. Gera um HTML para abrir no navegador e salvar como PDF")
+    ap.add_argument("--periodo-meta", default=None,
+                    help="Período próprio do Meta, ex.: '17/11/2026 a 03/12/2026' (aparece no cabeçalho do Meta e na mensagem)")
     ap.add_argument("--ocultar", default="",
                     help="Seções a esconder, ex.: meta:dispositivo,meta:hora,meta:regiao (soma-se ao clientes.json)")
     ap.add_argument("--html", action="store_true", help="Também salva o HTML (para conferência)")
     a = ap.parse_args()
 
-    global ALCANCE_TOTAL, PREVIAS
+    global ALCANCE_TOTAL, PREVIAS, PERIODO_META
     ALCANCE_TOTAL = a.alcance_total
+    if a.periodo_meta:
+        partes_pm = [x.strip() for x in a.periodo_meta.replace(" até ", " a ").split(" a ")]
+        PERIODO_META = (partes_pm[0], partes_pm[1])
     PREVIAS = carregar_links_previas(a.previas_links) if a.previas_links else {}
     PREVIAS.update(carregar_previas(a.previas))  # imagem local (prévia grande) vale mais que o link
     print("Arquivos identificados:", file=sys.stderr)
