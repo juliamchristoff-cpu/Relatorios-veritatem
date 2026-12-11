@@ -258,8 +258,11 @@ GOOGLE = {
     "dispositivo": (["dispositivo", "device"], []),
     "custo": (["custo", "cost"], []),
     "impressoes": (["impr.", "impressoes", "impressions", "impr"], []),
-    "cliques": (["cliques", "clicks"], []),
+    "cliques": (["cliques", "clicks", "cliques nos produtos", "product clicks"], []),
     "conversoes": (["conversoes", "conversions", "conv."], []),
+    "valor_conv": (["valor conv.", "valor de conv.", "valor da conv.", "conv. value", "conversion value"], []),
+    "tipo_campanha": (["tipo de campanha", "campaign type"], []),
+    "produto": (["titulo", "title", "titulo do item", "item title", "produto", "product"], []),
     "todas_conv": (["todas as conv.", "todas as conversoes", "all conv.", "all conversions"], []),
     "taxa_conv": (["taxa de conv.", "taxa de conversao", "conv. rate", "conversion rate"], []),
 }
@@ -351,7 +354,7 @@ def preparar(df, tabela, numericas):
 META_NUM = {"gasto", "impressoes", "alcance", "frequencia", "cliques_todos", "cliques_link", "resultados",
             "conversas", "visitas_perfil", "leads", "compras", "lpv", "eng_pagina", "eng_publicacao",
             "reacoes", "salvos", "compart", "comentarios", "curtidas", "thruplays"}
-GOOGLE_NUM = {"custo", "impressoes", "cliques", "conversoes", "todas_conv", "topo", "topo_abs", "taxa_conv"}
+GOOGLE_NUM = {"custo", "impressoes", "cliques", "conversoes", "todas_conv", "topo", "topo_abs", "taxa_conv", "valor_conv"}
 
 
 def classificar_meta(m):
@@ -379,6 +382,8 @@ def classificar_meta(m):
 
 
 def classificar_google(m):
+    if "produto" in m:
+        return "produtos"
     if "palavra" in m:
         return "palavras"
     if "dia" in m:
@@ -1268,6 +1273,23 @@ def tabela_google(df, chave, titulo_col, limite=None, ordenar="cliques"):
     return tabela([titulo_col] + cab_google(tem_todas, tem_abs), linhas, {0: "nome"})
 
 
+def tabela_produtos(df, limite=12):
+    """Shopping: produtos que venderam primeiro, depois os com mais cliques."""
+    cols = [c for c in ("custo", "impressoes", "cliques", "conversoes", "valor_conv") if c in df.columns]
+    agg = df.groupby("produto")[cols].sum(min_count=1).fillna(0)
+    agg = agg[agg[[c for c in ("impressoes", "cliques", "custo") if c in agg]].sum(axis=1) > 0]
+    ordem = [c for c in ("conversoes", "cliques", "custo") if c in agg]
+    agg = agg.sort_values(ordem, ascending=False).head(limite)
+    linhas = []
+    for nome, r in agg.iterrows():
+        clq, imp = r.get("cliques", 0), r.get("impressoes", 0)
+        linhas.append([nome, f_money(r.get("custo")), f_int(imp), f_int(clq),
+                       f_pct(div(clq, imp) * 100 if ok(div(clq, imp)) else float("nan")),
+                       f_smart(r.get("conversoes")), f_money(r.get("valor_conv", float("nan")))])
+    return tabela(["Produto", "Custo", "Impressões", "Cliques", "CTR (Taxa de cliques)", "Conversões", "Valor em vendas"],
+                  linhas, {0: "nome"})
+
+
 def secao_google(d, cliente):
     camp, grp = d.get("campanhas"), d.get("grupos")
     if camp is not None and grp is not None and "impressoes" not in camp.columns and "impressoes" in grp.columns:
@@ -1298,13 +1320,21 @@ def secao_google(d, cliente):
         if inter > 0:
             tx = base.loc[m, "conversoes"].sum() / inter
 
-    MSG["google"] = {"custo": custo, "impressoes": imp, "cliques": clq, "conversoes": conv}
+    valor = soma("valor_conv")
+    tipos = " ".join(str(t).lower() for t in base["tipo_campanha"].dropna()) if "tipo_campanha" in base.columns else ""
+    e_commerce = d.get("produtos") is not None or any(k in tipos for k in ("compras", "shopping", "performance max"))
+    if not e_commerce:  # campanha de leads: valor de conversão é só o padrão (R$1 por conversão), não venda
+        valor = float("nan")
+    MSG["google"] = {"custo": custo, "impressoes": imp, "cliques": clq, "conversoes": conv,
+                     "valor": valor if ok(valor) and valor > 0 else None}
     n_camp = len(d["campanhas"]) if d.get("campanhas") is not None else 0
     cpconv = div(custo, conv)
     lista_tiles = [("Investimento", f_money(custo),
                     f"em {n_camp} campanha{'s' if n_camp != 1 else ''}" if n_camp else "no período", False),
                    ("Conversões", f_smart(conv),
                     f"{f_money(cpconv)} por conversão" if ok(conv) and conv > 0 else "", True)]
+    if ok(valor) and valor > 0:  # e-commerce (Shopping): valor das vendas e retorno
+        lista_tiles.append(("Valor em vendas", f_money(valor), f"retorno de {f_dec(div(valor, custo), 2)}x o investido", True))
     lista_kpis = [("Impressões", f_int(imp)), ("Cliques", f_int(clq)),
                   ("CTR", f_pct(ctr * 100 if ok(ctr) else float("nan"))), ("CPC médio", f_money(div(custo, clq))),
                   ("Taxa de conversão", f_pct(tx * 100 if ok(tx) else float("nan")))]
@@ -1347,6 +1377,8 @@ def secao_google(d, cliente):
         h += bloco("Campanhas", cartao(tabela_google(d["campanhas"], "campanha", "Campanha", ordenar="custo"), tab=True))
     if d.get("grupos") is not None:
         h += bloco("Grupos de anúncios", cartao(tabela_google(d["grupos"], "grupo", "Grupo de anúncios", ordenar="custo"), tab=True))
+    if d.get("produtos") is not None:
+        h += bloco("Produtos", cartao(tabela_produtos(d["produtos"]), tab=True))
     if d.get("palavras") is not None:
         h += bloco("Palavras-chave com mais cliques",
                    cartao(tabela_google(d["palavras"], "palavra", "Palavra-chave", limite=10), tab=True))
@@ -1401,6 +1433,8 @@ def montar_mensagem(cliente, tipo, inicio, fim):
         linhas = [_linha(g["impressoes"], "impressão dos anúncios.", "impressões dos anúncios."),
                   _linha(g["cliques"], "clique nos anúncios.", "cliques nos anúncios."),
                   _linha(g["conversoes"], "conversão", "conversões")]
+        if g.get("valor"):
+            linhas.append(f"> {_rs(g['valor'])} em vendas.")
         partes.append("*GOOGLE ADS:*\n" + "\n".join(x for x in linhas if x))
         if ok(g["custo"]):
             partes.append(f"*VALOR INVESTIDO:*\n{_rs(g['custo'])}")

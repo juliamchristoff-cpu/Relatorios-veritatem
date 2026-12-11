@@ -119,6 +119,13 @@ python3 scripts/gerar_relatorio.py \
   `--periodo-meta "17/11/2026 a 03/12/2026"`: aparece no cabeçalho do Meta e na mensagem.
 - Sem `--previas-links` (só imagens locais em `--previas`) o relatório sai direto em PDF.
 
+## Google Shopping (e-commerce)
+
+- Peça o export de **Campanhas** e o **Relatório do produto** (Produtos). O relatório mostra o card
+  "Valor em vendas" (com o retorno sobre o investido) e a tabela de produtos, com os que venderam no topo.
+- A mensagem do WhatsApp ganha a linha "R$X em vendas." Em campanhas de leads o valor de conversão
+  é ignorado (é só o valor padrão, não venda).
+
 ## Regras por cliente
 
 `references/clientes.json` guarda ajustes fixos de cada cliente (o gerador aplica sozinho pelo nome do
