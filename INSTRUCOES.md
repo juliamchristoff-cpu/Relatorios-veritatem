@@ -156,3 +156,10 @@ envie para o repositório). Para esconder algo só uma vez: `--ocultar meta:hora
 ## Como exportar
 
 Ver `references/exportacao.md`. Mande esse guia quando alguém perguntar o que exportar.
+
+## Interart: seções extras (pedido da Bianka, dez/2026)
+Todo relatório da Interart leva, além dos números, a seção "Análise da semana" via `--complemento <json>`
+(modelo em `references/exemplo_complemento_interart.json`): bairros alcançados (Google Ads › Locais),
+termos de pesquisa reais (Palavras-chave › Termos de pesquisa), evolução semanal desde 05/10
+(Campanhas segmentado por Semana), estratégia de otimização (Histórico de alterações) e ações
+para a próxima semana. As ações vão para a Julia aprovar antes de seguir para a cliente.

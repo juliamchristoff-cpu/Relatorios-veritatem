@@ -1,0 +1,347 @@
+{
+ "titulo": "Análise da semana",
+ "subtitulo": "Google Ads • 11/12 a 17/12",
+ "blocos": [
+  {
+   "titulo": "Bairros alcançados",
+   "nota": "Locais segmentados na campanha e o que cada um entregou na semana.",
+   "tabela": {
+    "cabecalho": [
+     "Local",
+     "Impressões",
+     "Cliques",
+     "CTR",
+     "Investimento"
+    ],
+    "linhas": [
+     [
+      "Jardim Paulista",
+      "206",
+      "10",
+      "4,85%",
+      "R$82,01"
+     ],
+     [
+      "Itaim Bibi",
+      "140",
+      "8",
+      "5,71%",
+      "R$66,80"
+     ],
+     [
+      "Jardim Europa (raio de 1 km)",
+      "71",
+      "5",
+      "7,04%",
+      "R$57,82"
+     ],
+     [
+      "Vila Mariana / Parque Ibirapuera (raio de 1,5 km)",
+      "65",
+      "2",
+      "3,08%",
+      "R$19,18"
+     ],
+     [
+      "Moema",
+      "61",
+      "1",
+      "1,64%",
+      "R$7,07"
+     ],
+     [
+      "Campo Belo",
+      "53",
+      "1",
+      "1,89%",
+      "R$2,77"
+     ],
+     [
+      "Vila Nova Conceição (raio de 1 km)",
+      "57",
+      "0",
+      "0,00%",
+      "R$0,00"
+     ],
+     [
+      "Jardim Karaíba – Uberlândia (raio de 1,5 km)",
+      "5",
+      "0",
+      "0,00%",
+      "R$0,00"
+     ],
+     [
+      "Morada da Colina – Uberlândia (raio de 1,5 km)",
+      "2",
+      "0",
+      "0,00%",
+      "R$0,00"
+     ],
+     [
+      "Riviera de São Lourenço",
+      "1",
+      "0",
+      "0,00%",
+      "R$0,00"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Termos pesquisados no Google",
+   "nota": "O que as pessoas digitaram no Google quando o anúncio apareceu (termos com clique na semana). Termos sem relação com o serviço foram negativados para não voltarem a acionar o anúncio.",
+   "tabela": {
+    "cabecalho": [
+     "Termo pesquisado",
+     "Impressões",
+     "Cliques",
+     "Investimento",
+     "Situação"
+    ],
+    "linhas": [
+     [
+      "tr conceito",
+      "5",
+      "2",
+      "R$20,83",
+      "Negativado"
+     ],
+     [
+      "renan altera arquitetura",
+      "3",
+      "2",
+      "R$11,04",
+      "—"
+     ],
+     [
+      "projeto de interiores",
+      "5",
+      "1",
+      "R$12,17",
+      "—"
+     ],
+     [
+      "home decor cotia",
+      "3",
+      "1",
+      "R$18,62",
+      "—"
+     ],
+     [
+      "hus arquitetura",
+      "4",
+      "1",
+      "R$10,22",
+      "Negativado"
+     ],
+     [
+      "arquitetura de interiores",
+      "3",
+      "1",
+      "R$9,80",
+      "—"
+     ],
+     [
+      "arquitetura moderna",
+      "1",
+      "1",
+      "R$7,07",
+      "Negativado"
+     ],
+     [
+      "voila arquitetura",
+      "4",
+      "1",
+      "R$6,21",
+      "—"
+     ],
+     [
+      "avaliações sobre decorafit reforma de apartamentos em são paulo",
+      "1",
+      "1",
+      "R$5,81",
+      "—"
+     ],
+     [
+      "casa aconchegante decoração",
+      "2",
+      "1",
+      "R$3,83",
+      "Negativado"
+     ],
+     [
+      "beatriz dutra arquitetura",
+      "2",
+      "1",
+      "R$3,46",
+      "—"
+     ],
+     [
+      "planta de apartamento",
+      "2",
+      "1",
+      "R$2,77",
+      "Negativado"
+     ],
+     [
+      "ideias decoração parede sala",
+      "2",
+      "1",
+      "R$2,45",
+      "—"
+     ],
+     [
+      "leo varella arquitetura",
+      "2",
+      "1",
+      "R$2,31",
+      "—"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Evolução semanal",
+   "nota": "Semanas de segunda a domingo, desde o início da campanha (05/10). *Semana de 14/12 com dados até 17/12.",
+   "tabela": {
+    "cabecalho": [
+     "Semana de",
+     "Impressões",
+     "Cliques",
+     "CTR",
+     "Conversões",
+     "Investimento",
+     "Custo por conversão"
+    ],
+    "linhas": [
+     [
+      "05/10",
+      "177",
+      "7",
+      "3,95%",
+      "1",
+      "R$79,38",
+      "R$79,38"
+     ],
+     [
+      "12/10",
+      "397",
+      "20",
+      "5,04%",
+      "1",
+      "R$441,02",
+      "R$441,02"
+     ],
+     [
+      "19/10",
+      "258",
+      "15",
+      "5,81%",
+      "1",
+      "R$231,83",
+      "R$231,83"
+     ],
+     [
+      "26/10",
+      "424",
+      "22",
+      "5,19%",
+      "1",
+      "R$134,83",
+      "R$134,83"
+     ],
+     [
+      "02/11",
+      "350",
+      "19",
+      "5,43%",
+      "4",
+      "R$217,92",
+      "R$54,48"
+     ],
+     [
+      "09/11",
+      "583",
+      "20",
+      "3,43%",
+      "3",
+      "R$213,51",
+      "R$71,17"
+     ],
+     [
+      "16/11",
+      "351",
+      "15",
+      "4,27%",
+      "0",
+      "R$238,82",
+      "—"
+     ],
+     [
+      "23/11",
+      "383",
+      "19",
+      "4,96%",
+      "1",
+      "R$193,95",
+      "R$193,95"
+     ],
+     [
+      "30/11",
+      "338",
+      "20",
+      "5,92%",
+      "1",
+      "R$231,68",
+      "R$231,68"
+     ],
+     [
+      "07/12",
+      "574",
+      "25",
+      "4,36%",
+      "0",
+      "R$221,01",
+      "—"
+     ],
+     [
+      "14/12*",
+      "401",
+      "16",
+      "3,99%",
+      "0",
+      "R$130,67",
+      "—"
+     ],
+     [
+      "Total",
+      "4.236",
+      "198",
+      "4,67%",
+      "13",
+      "R$2.334,63",
+      "R$179,59"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Estratégia de otimização",
+   "itens": [
+    "Palavras-chave: a campanha está concentrada no grupo de busca direta por design e projeto de interiores. Nesta semana, 'projeto de interiores' respondeu por R$185,35 (79% do investimento) e 21 dos 27 cliques.",
+    "Negativação de termos: em 17/12 foram negativados 11 termos que acionavam o anúncio sem relação com a contratação de um projeto (ex.: 'planta de apartamento', 'aconchegante', nomes de outros escritórios).",
+    "Novas palavras-chave: incluída 'design de interiores apartamento' e reativada 'escritório de design de interiores são paulo', ambas em correspondência de frase, para atrair buscas mais próximas de quem quer contratar.",
+    "Anúncios: [PREENCHER — o que foi ajustado nos anúncios nesta semana]"
+   ]
+  },
+  {
+   "titulo": "Ações para a próxima semana",
+   "itens": [
+    "[RASCUNHO] Revisar a medição de conversões do formulário e do WhatsApp, já que a campanha manteve cliques e não registrou conversões desde 07/12.",
+    "[RASCUNHO] Restringir a palavra-chave 'projeto de interiores' (hoje em correspondência ampla) e seguir negativando nomes de outros escritórios e buscas de inspiração, para que o investimento vá para quem procura contratar.",
+    "[RASCUNHO] Priorizar os bairros com melhor resposta (Jardim Paulista, Itaim Bibi e Jardim Europa) e avaliar Vila Nova Conceição, que teve 57 impressões e nenhum clique.",
+    "[RASCUNHO] Avaliar a volta da busca pelo nome (Interart / Bianka Mugnatto) e dos grupos de alto padrão e reforma, hoje pausados."
+   ]
+  }
+ ]
+}

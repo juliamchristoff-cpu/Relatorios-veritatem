@@ -1475,6 +1475,31 @@ def ondas_svg(w=1008, h=330, linhas=30):
 
 
 # ---------------------------------------------------------------- montagem
+COMPLEMENTO = None  # JSON de --complemento (seções extras pedidas pelo cliente, ex.: Interart)
+
+
+def secao_complemento(c):
+    """Seção extra com tabelas e textos prontos (bairros, termos, evolução, estratégia, ações).
+    Formato: {"titulo": str, "subtitulo": str, "blocos": [{"titulo": str, "nota": str,
+    "tabela": {"cabecalho": [...], "linhas": [[...]]}, "itens": [str, ...]}]}"""
+    bloco = Blocos()
+    h = cabecalho_plataforma(c.get("titulo", "Análise da semana"))
+    if c.get("subtitulo"):
+        h = h.replace("Desempenho no período", esc(c["subtitulo"]))
+    for b in c.get("blocos", []):
+        conteudo = ""
+        if b.get("nota"):
+            conteudo += f'<p class="nota-comp">{esc(b["nota"])}</p>'
+        if b.get("tabela"):
+            t = b["tabela"]
+            conteudo += cartao(tabela(t["cabecalho"], t["linhas"]), tab=True)
+        if b.get("itens"):
+            conteudo += cartao('<ul class="lista-comp">' + "".join(
+                f"<li>{esc(i)}</li>" for i in b["itens"]) + "</ul>")
+        h += bloco(b["titulo"], conteudo)
+    return h + "</section>"
+
+
 def montar_html(cliente, tipo, inicio, fim, dados, destaques):
     logo = img_b64(os.path.join(ASSETS, "logo_horizontal_branca.png"))
     simbolo = img_b64(os.path.join(ASSETS, "simbolo_branco.png"))
@@ -1492,6 +1517,8 @@ def montar_html(cliente, tipo, inicio, fim, dados, destaques):
             plataformas.append("Meta Ads")
     if not secoes:
         raise SystemExit("Nenhum dado de Meta ou Google reconhecido nos arquivos enviados.")
+    if COMPLEMENTO:
+        secoes.append(secao_complemento(COMPLEMENTO))
     capa = (f'<header class="capa">{ondas_svg()}<img class="marca" src="{logo}">'
             f'<div class="eyebrow">Relatório {tipo} de desempenho</div>'
             f"<h1>{esc(cliente)}</h1><div class=\"periodo\">{esc(periodo_extenso(inicio, fim))}</div>"
@@ -1499,7 +1526,9 @@ def montar_html(cliente, tipo, inicio, fim, dados, destaques):
     rodape = (f'<footer class="rodape"><img src="{logo}"><div>Dados de {esc(inicio)} a {esc(fim)}, '
               f'extraídos de {" e ".join(plataformas)}.</div></footer>')
     return (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{esc(titulo)}</title>'
-            f"<style>{fontes_css()}{CSS}</style></head><body>{capa}{''.join(secoes)}{rodape}</body></html>"), titulo
+            f"<style>{fontes_css()}{CSS}.nota-comp{{font-size:12px;color:#5b6577;margin:0 0 10px}}"
+            f".lista-comp{{margin:0;padding-left:18px;font-size:13px;line-height:1.55}}.lista-comp li{{margin:0 0 8px}}"
+            f"</style></head><body>{capa}{''.join(secoes)}{rodape}</body></html>"), titulo
 
 
 def html_para_pdf(html, destino):
@@ -1599,9 +1628,13 @@ def main():
     ap.add_argument("--ocultar", default="",
                     help="Seções a esconder, ex.: meta:dispositivo,meta:hora,meta:regiao (soma-se ao clientes.json)")
     ap.add_argument("--html", action="store_true", help="Também salva o HTML (para conferência)")
+    ap.add_argument("--complemento", default=None,
+                    help="JSON com seções extras (bairros, termos, evolução, estratégia, ações) — ver secao_complemento")
     a = ap.parse_args()
 
-    global ALCANCE_TOTAL, PREVIAS, PERIODO_META
+    global ALCANCE_TOTAL, PREVIAS, PERIODO_META, COMPLEMENTO
+    if a.complemento:
+        COMPLEMENTO = json.load(open(a.complemento, encoding="utf-8"))
     ALCANCE_TOTAL = a.alcance_total
     if a.periodo_meta:
         partes_pm = [x.strip() for x in a.periodo_meta.replace(" até ", " a ").split(" a ")]
